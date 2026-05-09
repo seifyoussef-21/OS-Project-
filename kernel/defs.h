@@ -34,6 +34,11 @@ int             fileread(struct file*, uint64, int n);
 int             filestat(struct file*, uint64 addr);
 int             filewrite(struct file*, uint64, int n);
 
+// filemon.c
+void            filemon_init(void);
+void            log_file_access(char*, int);
+uint64          sys_getfileaccesses(void);
+
 // fs.c
 void            fsinit(int);
 int             dirlink(struct inode*, char*, uint);

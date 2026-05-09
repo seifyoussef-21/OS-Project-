@@ -15,6 +15,7 @@
 #include "sleeplock.h"
 #include "file.h"
 #include "fcntl.h"
+#include "filemon.h"
 
 // Fetch the nth word-sized system call argument as a file descriptor
 // and return both the descriptor and the corresponding struct file.
@@ -76,6 +77,7 @@ sys_read(void)
   argint(2, &n);
   if(argfd(0, 0, &f) < 0)
     return -1;
+  log_file_access(f->name, ACCESS_READ);
   return fileread(f, p, n);
 }
 
@@ -91,6 +93,7 @@ sys_write(void)
   if(argfd(0, 0, &f) < 0)
     return -1;
 
+  log_file_access(f->name, ACCESS_WRITE);
   return filewrite(f, p, n);
 }
 
@@ -363,6 +366,9 @@ sys_open(void)
   if((omode & O_TRUNC) && ip->type == T_FILE){
     itrunc(ip);
   }
+
+  safestrcpy(f->name, path, sizeof(f->name));
+  log_file_access(f->name, ACCESS_OPEN);
 
   iunlock(ip);
   end_op();
